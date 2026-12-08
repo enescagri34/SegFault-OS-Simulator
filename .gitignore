@@ -1,0 +1,33 @@
+# Derleme dosyaları
+*.o
+*.out
+*.exe
+*.a
+*.so
+*.d
+
+# Derleme klasörleri
+build/
+bin/
+
+# Çalıştırılabilir uygulama
+/simulator
+
+# Hata ayıklama dosyaları
+core
+core.*
+vgcore.*
+
+# Editör dosyaları
+.vscode/
+.idea/
+*.swp
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+
+# Geçici dosyalar
+*.tmp
+*.bak
+.env
