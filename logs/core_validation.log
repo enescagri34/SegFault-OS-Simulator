@@ -1,0 +1,61 @@
+gcc (Debian 14.2.0-19) 14.2.0
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread tests/test_buffer.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_buffer -pthread
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread tests/test_workers.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_workers -pthread
+timeout 15s ./build/test_buffer
+[PASS] Buffer creation
+[PASS] Buffer push
+[PASS] Buffer pop and FIFO
+[PASS] Circular buffer wrap-around
+[PASS] Empty buffer cancellation
+[PASS] Full buffer cancellation
+[PASS] Concurrent producer-consumer
+[PASS] 10000 items transferred correctly
+
+ALL BUFFER TESTS PASSED!
+timeout 15s ./build/test_workers
+[PASS] Invalid buffer capacities rejected
+[PASS] MPMC: 12000 unique items, no loss or duplicates
+[PASS] Producer -> A -> transformer -> B -> consumer; item conservation
+[PASS] Long interval cancellation does not wait 60 seconds
+[PASS] Opposite mutex acquisition: cancellation releases both locks
+[PASS] Invalid worker configuration safely stops simulation
+ALL WORKER TESTS PASSED!
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread -DSEGFAULT_INTEGRATED tests/test_core_hooks.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_core_hooks -pthread
+timeout 15s ./build/test_core_hooks
+[PASS] Full-mode core calls monitoring, metrics and logging interfaces
+[PASS] Real circular wait visible through monitor interface; clean shutdown
+ALL CORE HOOK TESTS PASSED (test doubles only)
+gcc -D_POSIX_C_SOURCE=200809L -DSEGFAULT_INTEGRATED -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread -fsyntax-only src/main.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c
+CORE DEMO (monitoring, configuration and metrics modules not linked)
+Starting 4 workers, 2 buffers, 2 s
+Elapsed: 2.009 s | Produced: 203 | Final consumed: 196 | Transferred: 196 | Remaining: 6 | In flight at stop: 1
+Simulation stopped cleanly.
+Five repeated worker and hook test runs passed.
+CORE DEMO (monitoring, configuration and metrics modules not linked)
+Starting 4 workers, 2 buffers, 2 s
+Elapsed: 0.203 s | Produced: 25 | Final consumed: 18 | Transferred: 18 | Remaining: 6 | In flight at stop: 1
+Simulation stopped cleanly.
+[PASS] SIGTERM clean shutdown
+ASan/UBSan checks (-Werror, leak detection disabled: LeakSanitizer unavailable in this environment)
+[PASS] Buffer creation
+[PASS] Buffer push
+[PASS] Buffer pop and FIFO
+[PASS] Circular buffer wrap-around
+[PASS] Empty buffer cancellation
+[PASS] Full buffer cancellation
+[PASS] Concurrent producer-consumer
+[PASS] 10000 items transferred correctly
+
+ALL BUFFER TESTS PASSED!
+[PASS] Invalid buffer capacities rejected
+[PASS] MPMC: 12000 unique items, no loss or duplicates
+[PASS] Producer -> A -> transformer -> B -> consumer; item conservation
+[PASS] Long interval cancellation does not wait 60 seconds
+[PASS] Opposite mutex acquisition: cancellation releases both locks
+[PASS] Invalid worker configuration safely stops simulation
+ALL WORKER TESTS PASSED!
+[PASS] Full-mode core calls monitoring, metrics and logging interfaces
+[PASS] Real circular wait visible through monitor interface; clean shutdown
+ALL CORE HOOK TESTS PASSED (test doubles only)
+[PASS] AddressSanitizer and UndefinedBehaviorSanitizer

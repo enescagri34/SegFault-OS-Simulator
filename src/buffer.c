@@ -7,6 +7,7 @@
 #include <limits.h>
 
 #include "sync.h"
+#include "common/utils.h"
 #include <errno.h>
 
 /* Dairesel tamponun iç veri yapısı */
@@ -132,18 +133,16 @@ int buffer_push(Buffer *buffer, int value,
         return EINVAL;
     }
 
-    /* Monitoring entegrasyonunda kullanılacak. */
-    (void)thread_id;
-
     /* Tamponda boş hücre bulunmasını bekle. */
-    int result = sync_wait(&buffer->empty, stop);
+    int result = sync_wait_buffer(&buffer->empty, thread_id, buffer->id,
+                                  WAIT_BUFFER_FULL, stop);
 
     if (result != 0) {
         return result;
     }
 
     /* Kritik bölgeye giriş. */
-    result = pthread_mutex_lock(&buffer->mutex);
+    result = sync_lock(&buffer->mutex, thread_id, buffer->id, stop);
 
     if (result != 0) {
         sem_post(&buffer->empty);
@@ -152,7 +151,7 @@ int buffer_push(Buffer *buffer, int value,
 
     /* Simülasyon durdurulduysa ayrılan hücreyi iade et. */
     if (atomic_load(stop)) {
-        pthread_mutex_unlock(&buffer->mutex);
+        sync_unlock(&buffer->mutex, thread_id, buffer->id);
         sem_post(&buffer->empty);
         return ECANCELED;
     }
@@ -166,14 +165,14 @@ int buffer_push(Buffer *buffer, int value,
     buffer->count++;
 
     /* Kritik bölgeden çıkış. */
-    pthread_mutex_unlock(&buffer->mutex);
+    result = sync_unlock(&buffer->mutex, thread_id, buffer->id);
 
     /* Tüketicilere yeni bir veri olduğunu bildir. */
     if (sem_post(&buffer->full) != 0) {
         return errno;
     }
 
-    return 0;
+    return result;
 }
 
 
@@ -185,18 +184,16 @@ int buffer_pop(Buffer *buffer, int *value,
         return EINVAL;
     }
 
-    /* Monitoring entegrasyonunda kullanılacak. */
-    (void)thread_id;
-
     /* Tamponda tüketilecek veri bulunmasını bekle. */
-    int result = sync_wait(&buffer->full, stop);
+    int result = sync_wait_buffer(&buffer->full, thread_id, buffer->id,
+                                  WAIT_BUFFER_EMPTY, stop);
 
     if (result != 0) {
         return result;
     }
 
     /* Kritik bölgeye giriş. */
-    result = pthread_mutex_lock(&buffer->mutex);
+    result = sync_lock(&buffer->mutex, thread_id, buffer->id, stop);
 
     if (result != 0) {
         sem_post(&buffer->full);
@@ -205,7 +202,7 @@ int buffer_pop(Buffer *buffer, int *value,
 
     /* Simülasyon durdurulduysa ayrılan veriyi iade et. */
     if (atomic_load(stop)) {
-        pthread_mutex_unlock(&buffer->mutex);
+        sync_unlock(&buffer->mutex, thread_id, buffer->id);
         sem_post(&buffer->full);
         return ECANCELED;
     }
@@ -219,12 +216,38 @@ int buffer_pop(Buffer *buffer, int *value,
     buffer->count--;
 
     /* Kritik bölgeden çıkış. */
-    pthread_mutex_unlock(&buffer->mutex);
+    result = sync_unlock(&buffer->mutex, thread_id, buffer->id);
 
     /* Üreticilere boş hücre oluştuğunu bildir. */
     if (sem_post(&buffer->empty) != 0) {
         return errno;
     }
 
-    return 0;
+    return result;
+}
+
+/* Deney 3: iki gerçek tampon mutex'ini ters sırada al.
+ * İki işçi ilk kilitlerini almadan ikinci kilide geçmez.
+ * Stop sinyali geldiğinde çevrim çözülür ve kilitler bırakılır. */
+int buffer_deadlock_probe(Buffer *first, Buffer *second, size_t thread_id,
+                          atomic_uint *ready, const atomic_bool *stop)
+{
+    if (first == NULL || second == NULL || first == second ||
+        ready == NULL || stop == NULL)
+        return EINVAL;
+
+    int rc = sync_lock(&first->mutex, thread_id, first->id, stop);
+    if (rc != 0)
+        return rc;
+
+    atomic_fetch_add(ready, 1);
+    while (atomic_load(ready) < 2 && !atomic_load(stop))
+        sleep_ms(1);
+
+    rc = sync_lock(&second->mutex, thread_id, second->id, stop);
+    if (rc == 0)
+        rc = sync_unlock(&second->mutex, thread_id, second->id);
+
+    int unlock_rc = sync_unlock(&first->mutex, thread_id, first->id);
+    return unlock_rc != 0 ? unlock_rc : rc;
 }
