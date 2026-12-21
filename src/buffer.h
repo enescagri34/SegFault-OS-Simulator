@@ -17,6 +17,11 @@ int buffer_push(Buffer *buffer, int value,
 int buffer_pop(Buffer *buffer, int *value,
                size_t thread_id, const atomic_bool *stop);
 
+/* İzleyici bu fonksiyonu kullanmaz; kapanıştan sonra güvenli sayım. */
 size_t buffer_count(Buffer *buffer);
+
+/* Yalnızca kontrollü deadlock deneyinde kullanılır. */
+int buffer_deadlock_probe(Buffer *first, Buffer *second, size_t thread_id,
+                          atomic_uint *ready, const atomic_bool *stop);
 
 #endif
