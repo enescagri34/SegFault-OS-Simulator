@@ -23,7 +23,7 @@ OBJ = $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
 DEP = $(OBJ:.o=.d)
 TEST_FLAGS = -D_POSIX_C_SOURCE=200809L -Isrc $(CFLAGS)
 
-.PHONY: all run clean rebuild test full check-integration $(TARGET)
+.PHONY: all run clean rebuild test full check-integration experiments $(TARGET)
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
@@ -51,6 +51,11 @@ test:
 	timeout 15s ./build/test_workers
 	$(CC) $(TEST_FLAGS) -DSEGFAULT_INTEGRATED tests/test_core_hooks.c $(CORE_SRC) -o build/test_core_hooks $(LDLIBS)
 	timeout 15s ./build/test_core_hooks
+	$(CC) $(TEST_FLAGS) -DSEGFAULT_INTEGRATED tests/test_team.c $(CORE_SRC) $(TEAM_SRC) -o build/test_team $(LDLIBS)
+	timeout 15s ./build/test_team
+
+experiments:
+	bash scripts/run_experiments.sh
 
 clean:
 	rm -rf build $(TARGET)

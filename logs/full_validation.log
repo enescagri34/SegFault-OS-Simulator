@@ -1,0 +1,57 @@
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread tests/test_buffer.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_buffer -pthread
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread tests/test_workers.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_workers -pthread
+timeout 15s ./build/test_buffer
+[PASS] Buffer creation
+[PASS] Buffer push
+[PASS] Buffer pop and FIFO
+[PASS] Circular buffer wrap-around
+[PASS] Empty buffer cancellation
+[PASS] Full buffer cancellation
+[PASS] Concurrent producer-consumer
+[PASS] 10000 items transferred correctly
+
+ALL BUFFER TESTS PASSED!
+timeout 15s ./build/test_workers
+[PASS] Invalid buffer capacities rejected
+[PASS] MPMC: 12000 unique items, no loss or duplicates
+[PASS] Producer -> A -> transformer -> B -> consumer; item conservation
+[PASS] Long interval cancellation does not wait 60 seconds
+[PASS] Opposite mutex acquisition: cancellation releases both locks
+[PASS] Invalid worker configuration safely stops simulation
+ALL WORKER TESTS PASSED!
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -DSEGFAULT_INTEGRATED tests/test_core_hooks.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_core_hooks -pthread
+timeout 15s ./build/test_core_hooks
+[PASS] Full-mode core calls monitoring, metrics and logging interfaces
+[PASS] Real circular wait visible through monitor interface; clean shutdown
+ALL CORE HOOK TESTS PASSED (test doubles only)
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -DSEGFAULT_INTEGRATED tests/test_team.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c src/config.c src/metrics.c src/monitor.c src/logger.c src/deadlock.c -o build/test_team -pthread
+timeout 15s ./build/test_team
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:3: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:6: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-Un99N9:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+[PASS] Parser: ordered/unordered declarations, exact experiment 5 topology, 12 invalid cases
+[PASS] Monitor actual mutex ownership, contention, wrong-owner release and snapshot
+[PASS] Logger: 400 complete and unique concurrent lines
+[     0.070] DEADLOCK DEADLOCK DETECTED (circular wait, new cycle)
+[     0.070] DEADLOCK WFG T0 -> T1 (mutex R1)
+[     0.070] DEADLOCK WFG T1 -> T0 (mutex R0)
+[PASS] Real deadlock detector: repeated snapshots count one actual cycle; safe cleanup
+ALL TEAM MODULE TESTS PASSED!
