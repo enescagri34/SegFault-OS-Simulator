@@ -39,11 +39,11 @@ Sakarya Üniversitesi Bilgisayar Mühendisliği Bölümü 2026-2027 Güz Dönemi
 
 ## Proje Durumu
 
-Geliştirme aşamasındadır.
+Tam sürüm derlenebilir. Beş zorunlu deneyin ölçümleri, test kayıtları ve teknik rapor depoda bulunmaktadır. Grupça son kod ve rapor incelemesi yapılmalıdır.
 
 ## Teslim Tarihi
 
-27 Aralık 2026 - 23.59
+Yönergede 27 Aralık 2026 - 23.59 belirtilmiştir; ekip tarafından 28 Aralık güncel teslim günü olarak bildirilmiştir. SABİS'teki güncel teslim saatini kontrol edin.
 
 ## Derleme ve çekirdek testleri
 
@@ -53,13 +53,7 @@ make test
 make check-integration
 ```
 
-Takımın `config.c`, `metrics.c`, `monitor.c`, `logger.c`, `deadlock.c` dosyaları
-henüz boşsa `make` bağımsız çekirdek demosunu derler; `./simulator` iki saniyelik
-bir pipeline çalıştırır. Bu demo zorunlu performans deneylerinin sonucu değildir.
-`make MODE=core` ile bu sürüm açıkça seçilebilir.
-
-Takım modülleri tamamlandığında `make` otomatik olarak tam sürümü seçer.
-`make full` veya `make MODE=full` ile tam bağlantı zorlanabilir.
+`make` artık bütün modülleri bağlayarak tam sürümü derler. `make MODE=core` yalnızca bağımsız çekirdek demosu/testleri için kullanılabilir; bu demo zorunlu deney değildir. `make full` tam derlemeyi zorlar.
 
 ```bash
 ./simulator configs/experiment1.txt logs/experiment1.log
@@ -95,5 +89,37 @@ Diğer deneylerde `--deadlock` kullanılmamalıdır.
   başarısız yüklemede de `config_free` çağrısını güvenli desteklemelidir.
 - `make test` FIFO, MPMC stres, pipeline, durdurma, ters kilitlerin
   bırakılması ve test taklitleri ile arayüz çağrılarını sınar.
-  Gerçek deadlock algoritması veya beş adet 60 saniyelik deneyin
-  sonuçlarını doğruladığı anlamına gelmez.
+  Ayrıca gerçek takım modüllerini, yapılandırma, sahiplik, eşzamanlı log ve deadlock olay sayımı üzerinden sınar.
+
+## Zorunlu performans deneyleri
+
+```bash
+make experiments
+```
+
+Deneyler ayrı ayrı ve sırayla 60 saniye çalışır (toplam yaklaşık 5 dakika).
+Deney 3 kontrollü olarak iki tampon mutex'ini ters sırada kilitler. Deney 5'te
+döngüsel veri aktarımı normal çalışır; yapay deadlock seçeneği kapalıdır.
+
+- `logs/experiment1.log` ... `logs/experiment5.log`: gerçek terminal özetleri ve işçi bazında bloke süreleri.
+- `logs/experiment*.events.sample.log`: üretim/tüketim/kilit/gözlem olaylarından gerçek örnekler.
+- `build/experiments/*.events.log`: yeniden çalıştırıldığında tam olay günlükleri (büyük boyut nedeniyle Git dışında).
+- `logs/experiment_results.csv`: beş koşudan ayrıştırılıp tutarlılığı doğrulanan metrikler.
+- `SEGFAULT_VERBOSE=1`: tüm olayları terminale de yazdırır; varsayılan olarak terminalde izleyici ve sonuç özetleri vardır.
+- `docs/REPORT.pdf`: kaynak kod içermeyen teknik rapor (9 sayfa).
+
+Performans ölçümleri tek bir çalışma ortamında yapılan tek koşudan alınmıştır;
+aynı yapılandırma farklı donanımda farklı sayısal sonuç verebilir.
+Kilitlenme izleyicisi mutex sahipliği çevrimlerini tespit eder; sıradan tampon
+kapasitesi beklemeleri yanlış biçimde deadlock sayılmaz.
+
+## Teslim ZIP paketi
+
+```bash
+bash scripts/package_submission.sh
+```
+
+Oluşturulan `build/SegmentationFault.zip` dosyasını SABİS'e yüklemeden önce
+grup üyelerinin adlarını, raporu, kodu, güncel son teslim tarihini
+ve GitHub'daki okuma izinlerini doğrulayın. Grup üyelerinin kendi anlamlı
+commit'lerini gerçekleştirmesi yönergede ayrıca zorunludur.

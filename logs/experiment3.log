@@ -1,0 +1,76 @@
+Starting 9 workers, 2 buffers, 60 s (deliberate deadlock)
+[     0.020] DEADLOCK DEADLOCK DETECTED (circular wait, new cycle)
+[     0.020] DEADLOCK WFG T4 -> T5 (mutex R1)
+[     0.020] DEADLOCK WFG T5 -> T4 (mutex R0)
+[     1.010] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     2.018] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     3.034] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     4.050] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     5.060] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     6.070] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     7.084] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     8.093] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[     9.111] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    10.123] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    11.134] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    12.143] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    13.154] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    14.156] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    15.164] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    16.174] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    17.192] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    18.193] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    19.203] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    20.222] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    21.232] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    22.247] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    23.268] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    24.287] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    25.302] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    26.315] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    27.329] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    28.345] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    29.443] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    30.456] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    31.459] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    32.473] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    33.484] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    34.501] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    35.506] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    36.520] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    37.535] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    38.550] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    39.561] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    40.572] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    41.582] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    42.592] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    43.601] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    44.614] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    45.622] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    46.625] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    47.633] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    48.633] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    49.647] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    50.654] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    51.664] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    52.677] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    53.695] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    54.707] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    55.718] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    56.728] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    57.745] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    58.765] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+[    59.775] MONITOR blocked mutex=6 buffer_empty=3 buffer_full=0
+PERFORMANCE SUMMARY
+THREAD id=0 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=59995.982
+THREAD id=1 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=59995.718
+THREAD id=2 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=59996.090
+THREAD id=3 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=59995.535
+THREAD id=4 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=60004.903
+THREAD id=5 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=60006.005
+THREAD id=6 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=60015.432
+THREAD id=7 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=60005.551
+THREAD id=8 produced=0 consumed=0 final=0 wait_events=1 blocked_ms=60007.085
+METRICS elapsed_s=60.006 produced=0 consumed=0 final=0 throughput_items_s=0.000 processing_items_s=0.000 wait_events=9 average_wait_ms=60002.478 blocked_s=540.022300 deadlocks=1 deadlocks_per_min=1.000
+Elapsed: 60.006 s | Produced: 0 | Final consumed: 0 | Transferred: 0 | Remaining: 0 | In flight at stop: 0
+Simulation stopped cleanly.
