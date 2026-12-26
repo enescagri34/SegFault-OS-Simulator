@@ -23,7 +23,8 @@ void monitor_set_state(size_t id, ThreadState state, WaitReason reason, size_t r
 {
     assert(id < 3);
     pthread_mutex_lock(&fixture_lock);
-    observations[id] = (ThreadObservation){state, reason, resource};
+    observations[id] = (ThreadObservation){
+        .state = state, .reason = reason, .resource_id = resource};
     pthread_mutex_unlock(&fixture_lock);
 }
 
@@ -35,7 +36,8 @@ int monitor_try_acquire(pthread_mutex_t *mutex, size_t id, size_t resource)
     if (rc == 0) {
         assert(owners[resource] == NO_THREAD);
         owners[resource] = id;
-        observations[id] = (ThreadObservation){THREAD_RUNNING, WAIT_NONE, NO_BUFFER};
+        observations[id] = (ThreadObservation){
+            .state = THREAD_RUNNING, .reason = WAIT_NONE, .resource_id = NO_BUFFER};
     }
     pthread_mutex_unlock(&fixture_lock);
     return rc;
@@ -66,6 +68,14 @@ void metrics_record_wait(size_t id, uint64_t duration)
 {
     assert(id < 3 && duration > 0);
     atomic_fetch_add(&waits, 1);
+}
+void logger_thread_name(size_t id, char *out, size_t size)
+{
+    snprintf(out, size, "T%zu", id);
+}
+void logger_resource_name(size_t id, char *out, size_t size)
+{
+    snprintf(out, size, "R%zu", id);
 }
 void logger_log(const char *name, const char *format, ...)
 {

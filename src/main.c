@@ -90,7 +90,8 @@ static int run_simulation(const SimulationConfig *cfg, bool deliberate_deadlock,
         .thread_count = cfg->thread_count,
         .resource_count = cfg->buffer_count,
         .check_interval_ms = 20,
-        .stop = &stop
+        .stop = &stop,
+        .threads = cfg->threads
     };
 #else
     (void)log_path;
@@ -109,9 +110,12 @@ static int run_simulation(const SimulationConfig *cfg, bool deliberate_deadlock,
         }
     }
 #ifdef SEGFAULT_INTEGRATED
-    if ((rc = logger_init(log_path)) != 0)
+    if ((rc = logger_init(log_path)) != 0) {
+        fprintf(stderr, "Cannot open log file '%s': %s\n", log_path, strerror(rc));
         goto cleanup;
+    }
     logger_ready = true;
+    logger_set_names(cfg);
     if ((rc = metrics_init(cfg->thread_count)) != 0)
         goto cleanup;
     metrics_ready = true;
@@ -195,8 +199,14 @@ static int run_simulation(const SimulationConfig *cfg, bool deliberate_deadlock,
             in_flight += contexts[i].consumed - contexts[i].transferred;
         }
     }
-    for (size_t i = 0; i < cfg->buffer_count; ++i)
-        remaining += buffer_count(buffers[i]);
+    for (size_t i = 0; i < cfg->buffer_count; ++i) {
+        size_t items = buffer_count(buffers[i]);
+        remaining += items;
+        printf("BUFFER %s: %zu/%zu%s\n", cfg->buffers[i].name, items,
+               cfg->buffers[i].capacity,
+               buffer_is_full(buffers[i]) ? " (full)" :
+               buffer_is_empty(buffers[i]) ? " (empty)" : "");
+    }
     printf("Elapsed: %.3f s | Produced: %" PRIu64 " | Final consumed: %" PRIu64
            " | Transferred: %" PRIu64 " | Remaining: %zu | In flight at stop: %" PRIu64 "\n",
            (double)(end - start) / 1000000000.0,
@@ -285,6 +295,6 @@ int main(int argc, char **argv)
     rc = run_simulation(&cfg, false, NULL);
 #endif
     if (rc != 0)
-        fprintf(stderr, "Simulation failed (code %d).\n", rc);
+        fprintf(stderr, "Simulation failed: %s (code %d).\n", strerror(rc), rc);
     return rc == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

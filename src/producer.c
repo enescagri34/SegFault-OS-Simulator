@@ -24,13 +24,12 @@ void *producer_run(void *arg)
     int value = 1;
     int rc = 0;
     while (worker_delay(ctx)) {
-        rc = buffer_push(output, value, ctx->thread_id, ctx->stop);
+        rc = buffer_push_event(output, value, ctx->thread_id, ctx->stop,
+                               "PRODUCED");
         if (rc != 0)
             break;
         ctx->produced++;
         core_production(ctx->thread_id);
-        core_log(config->name, "PRODUCED %d -> buffer %zu",
-                 value, config->output_buffer);
         /* Tamsayı taşmasını önle. */
         value = value == INT_MAX ? 1 : value + 1;
     }

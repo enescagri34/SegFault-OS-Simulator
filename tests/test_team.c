@@ -12,6 +12,7 @@
 #include "logger.h"
 #include "deadlock.h"
 #include "consumer.h"
+#include "producer.h"
 #include "common/utils.h"
 
 static void config_case(const char *path, const char *text, bool valid)
@@ -54,6 +55,9 @@ static void test_config(const char *path)
     config_free(&cfg);
     config_case(path, "C2:10\n P1 > A # comment\n A > C1 > B\n B > C2\n"
                       "t : 2\n A [ 5 ]\n B[4] // comment\nP1:3\nC1:1\n", true);
+    /* Windows: UTF-8 BOM ve CRLF satır sonları; yönergedeki yorum biçimi. */
+    config_case(path, "\xEF\xBB\xBF" "A[22] //paylaşılan A\r\nt:20 //süre\r\n\r\n"
+                      "P1>A\r\nA>C1\r\nA>C2\r\nP1:2\r\nC1:2\r\nC2:3\r\n", true);
     const char *bad[] = {
         "A[5]\nt:1\nP1>A\nA>C1\nA>C2\nP1:1\nC1:1\n",
         "A[5]\nA[5]\nt:1\n",
@@ -203,6 +207,87 @@ static void test_detector(const char *logpath, const char *metricpath)
     puts("[PASS] Real deadlock detector: repeated snapshots count one actual cycle; safe cleanup");
 }
 
+/* İki aktarıcı ve üretici iki küçük tamponu doldurur; hiçbiri mutex
+ * tutmadığı hâlde kimse ilerleyemez. Tam olarak bir kilitlenme sayılmalı.
+ * final_consumer varken aynı döngü ilerler; kilitlenme bildirilmemelidir.
+ * Ayrıca günlük sırası denetlenir: mutex'in tek sahibi vardır ve hiçbir öğe
+ * eklenmeden önce tüketilmiş görünmez. */
+static void test_capacity(const char *logpath, bool final_consumer)
+{
+    BufferConfig bc[] = {{"A", 2}, {"B", 2}};
+    ThreadConfig tc[] = {{"P1", THREAD_PRODUCER, NO_BUFFER, 0, 2},
+                         {"C1", THREAD_TRANSFORMER, 0, 1, 2},
+                         {"C2", THREAD_TRANSFORMER, 1, 0, 2},
+                         {"C3", THREAD_CONSUMER, 0, NO_BUFFER, 2}};
+    size_t n = final_consumer ? 4 : 3;
+    SimulationConfig cfg = {1, 2, n, bc, tc};
+    Buffer *buffers[] = {buffer_create(&bc[0], 0), buffer_create(&bc[1], 1)};
+    assert(buffers[0] && buffers[1]);
+    assert(!monitor_init(n, 2) && !logger_init(logpath) && !metrics_init(n));
+    logger_set_names(&cfg);
+
+    atomic_bool stop = ATOMIC_VAR_INIT(false);
+    DeadlockContext detector = {.thread_count=n, .resource_count=2,
+        .check_interval_ms=10, .stop=&stop, .threads=tc};
+    WorkerContext workers[4];
+    pthread_t threads[4], watcher;
+    assert(!pthread_create(&watcher, NULL, deadlock_run, &detector));
+    for (size_t i = 0; i < n; ++i) {
+        workers[i] = (WorkerContext){.thread_id=i, .config=&tc[i],
+            .buffers=buffers, .buffer_count=2, .stop=&stop};
+        assert(!pthread_create(&threads[i], NULL,
+                               i == 0 ? producer_run : consumer_run, &workers[i]));
+    }
+    sleep_ms(1800);
+    atomic_store(&stop, true);
+    for (size_t i = 0; i < n; ++i)
+        assert(!pthread_join(threads[i], NULL) && !workers[i].result);
+    assert(!pthread_join(watcher, NULL));
+    if (!final_consumer)
+        assert(buffer_is_full(buffers[0]) && buffer_is_full(buffers[1]));
+    logger_close();
+
+    FILE *f = fopen(logpath, "r");
+    assert(f);
+    char line[1024], owner[2][32] = {"", ""};
+    size_t detected = 0, edges = 0, acquired = 0;
+    long items[2] = {0, 0};
+    while (fgets(line, sizeof(line), f)) {
+        char name[32], action[32], buffer = 0;
+        unsigned int r;
+        if (strstr(line, "DEADLOCK DETECTED")) detected++;
+        if (strstr(line, "WFG ")) edges++;
+        if (sscanf(line, "[%*[^]]] %31s MUTEX R%u(%*[^)]) %31s", name, &r, action) == 3) {
+            assert(r < 2);
+            if (!strcmp(action, "acquired")) {
+                assert(owner[r][0] == '\0');
+                strcpy(owner[r], name);
+                acquired++;
+            } else {
+                assert(!strcmp(action, "released") && !strcmp(owner[r], name));
+                owner[r][0] = '\0';
+            }
+        } else if (sscanf(line, "[%*[^]]] %31s %31s %*d %*s buffer %c",
+                          name, action, &buffer) == 3) {
+            r = buffer == 'B';
+            assert(!strcmp(owner[r], name));   /* Olay kritik bölgenin içinde */
+            items[r] += strcmp(action, "CONSUMED") ? 1 : -1;
+            assert(items[r] >= 0 && items[r] <= 2);
+        }
+    }
+    fclose(f);
+    assert(acquired > 0);
+    assert(detected == (final_consumer ? 0u : 1u));
+    assert(edges == (final_consumer ? 0u : 3u));
+    buffer_destroy(buffers[0]);
+    buffer_destroy(buffers[1]);
+    monitor_destroy();
+    metrics_destroy();
+    puts(final_consumer
+         ? "[PASS] Circular data flow with a final consumer: no false deadlock"
+         : "[PASS] Full-buffer circular wait: detected exactly once; log order is consistent");
+}
+
 int main(void)
 {
     char path[] = "/tmp/segfault-config-XXXXXX", log[] = "/tmp/segfault-log-XXXXXX";
@@ -214,6 +299,8 @@ int main(void)
     test_monitor();
     test_logger(log);
     test_detector(log, metric);
+    test_capacity(log, false);
+    test_capacity(log, true);
     unlink(path); unlink(log); unlink(metric);
     puts("ALL TEAM MODULE TESTS PASSED!");
 }

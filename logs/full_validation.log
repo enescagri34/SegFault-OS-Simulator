@@ -1,3 +1,52 @@
+rm -rf build simulator
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/main.c -o build/full/main.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/buffer.c -o build/full/buffer.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/sync.c -o build/full/sync.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/producer.c -o build/full/producer.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/consumer.c -o build/full/consumer.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/worker.c -o build/full/worker.o
+mkdir -p build/full/common/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/common/utils.c -o build/full/common/utils.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/config.c -o build/full/config.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/metrics.c -o build/full/metrics.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/monitor.c -o build/full/monitor.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/logger.c -o build/full/logger.o
+mkdir -p build/full/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -DSEGFAULT_INTEGRATED -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/deadlock.c -o build/full/deadlock.o
+gcc build/full/main.o build/full/buffer.o build/full/sync.o build/full/producer.o build/full/consumer.o build/full/worker.o build/full/common/utils.o build/full/config.o build/full/metrics.o build/full/monitor.o build/full/logger.o build/full/deadlock.o -o simulator -pthread
+gcc -D_POSIX_C_SOURCE=200809L -DSEGFAULT_INTEGRATED -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread -fsyntax-only src/main.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c
+mkdir -p build/core/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/main.c -o build/core/main.o
+mkdir -p build/core/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/buffer.c -o build/core/buffer.o
+mkdir -p build/core/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/sync.c -o build/core/sync.o
+mkdir -p build/core/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/producer.c -o build/core/producer.o
+mkdir -p build/core/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/consumer.c -o build/core/consumer.o
+mkdir -p build/core/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/worker.c -o build/core/worker.o
+mkdir -p build/core/common/
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -MMD -MP -c src/common/utils.c -o build/core/common/utils.o
+gcc build/core/main.o build/core/buffer.o build/core/sync.o build/core/producer.o build/core/consumer.o build/core/worker.o build/core/common/utils.o -o simulator -pthread
+CORE DEMO (monitoring, configuration and metrics modules not linked)
+Starting 4 workers, 2 buffers, 2 s
+BUFFER A: 6/6 (full)
+BUFFER B: 0/6 (empty)
+Elapsed: 2.003 s | Produced: 203 | Final consumed: 196 | Transferred: 196 | Remaining: 6 | In flight at stop: 1
+Simulation stopped cleanly.
+gcc build/full/main.o build/full/buffer.o build/full/sync.o build/full/producer.o build/full/consumer.o build/full/worker.o build/full/common/utils.o build/full/config.o build/full/metrics.o build/full/monitor.o build/full/logger.o build/full/deadlock.o -o simulator -pthread
 mkdir -p build
 gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread tests/test_buffer.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_buffer -pthread
 gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread tests/test_workers.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_workers -pthread
@@ -27,31 +76,41 @@ timeout 15s ./build/test_core_hooks
 ALL CORE HOOK TESTS PASSED (test doubles only)
 gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -DSEGFAULT_INTEGRATED tests/test_team.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c src/config.c src/metrics.c src/monitor.c src/logger.c src/deadlock.c -o build/test_team -pthread
 timeout 15s ./build/test_team
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:2: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:1: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:4: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:3: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:1: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:6: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:4: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
-/tmp/segfault-config-Un99N9:2: invalid configuration (Invalid argument)
-/tmp/segfault-config-Un99N9: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw: C2 has no interval (e.g. P1:10)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw: P1 uses undefined buffer Z
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:3: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:6: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
+/tmp/segfault-config-PkF2kw:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-PkF2kw: configuration rejected (Invalid argument)
 [PASS] Parser: ordered/unordered declarations, exact experiment 5 topology, 12 invalid cases
 [PASS] Monitor actual mutex ownership, contention, wrong-owner release and snapshot
 [PASS] Logger: 400 complete and unique concurrent lines
 [     0.070] DEADLOCK DEADLOCK DETECTED (circular wait, new cycle)
-[     0.070] DEADLOCK WFG T0 -> T1 (mutex R1)
-[     0.070] DEADLOCK WFG T1 -> T0 (mutex R0)
+[     0.071] DEADLOCK WFG T0 -> T1 (mutex R1)
+[     0.071] DEADLOCK WFG T1 -> T0 (mutex R0)
 [PASS] Real deadlock detector: repeated snapshots count one actual cycle; safe cleanup
+[     0.525] DEADLOCK DEADLOCK DETECTED (circular wait on buffer capacity)
+[     0.525] DEADLOCK WFG P1 -> {C1} (full buffer R0(A))
+[     0.525] DEADLOCK WFG C1 -> {C2} (full buffer R1(B))
+[     0.525] DEADLOCK WFG C2 -> {C1} (full buffer R0(A))
+[     1.009] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=3
+[PASS] Full-buffer circular wait: detected exactly once; log order is consistent
+[     1.009] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[PASS] Circular data flow with a final consumer: no false deadlock
 ALL TEAM MODULE TESTS PASSED!

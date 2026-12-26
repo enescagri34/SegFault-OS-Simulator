@@ -7,6 +7,7 @@
 #include <limits.h>
 
 #include "sync.h"
+#include "core_events.h"
 #include "common/utils.h"
 #include <errno.h>
 
@@ -124,10 +125,48 @@ size_t buffer_count(Buffer *buffer)
     return count;
 }
 
+/* Tamponda boş hücre kalmadıysa true döndürür. */
+bool buffer_is_full(Buffer *buffer)
+{
+    return buffer != NULL && buffer_count(buffer) == buffer->capacity;
+}
 
-/* Tampona yeni bir tamsayı ekler. */
+/* Tamponda tüketilecek veri yoksa true döndürür. */
+bool buffer_is_empty(Buffer *buffer)
+{
+    return buffer_count(buffer) == 0;
+}
+
+/* Üretim/tüketim olayını kaydeder; buffer->mutex tutulurken çağrılır. */
+static void log_item(const Buffer *buffer, size_t thread_id,
+                     const char *event, const char *direction, int value)
+{
+    if (event == NULL)
+        return;
+    char name[MAX_NAME_LENGTH];
+    core_thread_name(thread_id, name, sizeof(name));
+    core_log(name, "%s %d %s buffer %s", event, value, direction, buffer->name);
+    /* Çekirdek derlemesinde loglama kapalıdır; uyarıları önle. */
+    (void)buffer;
+    (void)direction;
+    (void)value;
+}
+
 int buffer_push(Buffer *buffer, int value,
                 size_t thread_id, const atomic_bool *stop)
+{
+    return buffer_push_event(buffer, value, thread_id, stop, NULL);
+}
+
+int buffer_pop(Buffer *buffer, int *value,
+               size_t thread_id, const atomic_bool *stop)
+{
+    return buffer_pop_event(buffer, value, thread_id, stop, NULL);
+}
+
+/* Tampona yeni bir tamsayı ekler. */
+int buffer_push_event(Buffer *buffer, int value, size_t thread_id,
+                      const atomic_bool *stop, const char *event)
 {
     if (buffer == NULL || stop == NULL) {
         return EINVAL;
@@ -164,6 +203,9 @@ int buffer_push(Buffer *buffer, int value,
 
     buffer->count++;
 
+    /* Öğe tüketiciye görünür olmadan önce kaydedilir. */
+    log_item(buffer, thread_id, event, "->", value);
+
     /* Kritik bölgeden çıkış. */
     result = sync_unlock(&buffer->mutex, thread_id, buffer->id);
 
@@ -175,10 +217,9 @@ int buffer_push(Buffer *buffer, int value,
     return result;
 }
 
-
 /* Tampondaki en eski tamsayıyı çıkarır. */
-int buffer_pop(Buffer *buffer, int *value,
-               size_t thread_id, const atomic_bool *stop)
+int buffer_pop_event(Buffer *buffer, int *value, size_t thread_id,
+                     const atomic_bool *stop, const char *event)
 {
     if (buffer == NULL || value == NULL || stop == NULL) {
         return EINVAL;
@@ -214,6 +255,8 @@ int buffer_pop(Buffer *buffer, int *value,
         (buffer->head + 1) % buffer->capacity;
 
     buffer->count--;
+
+    log_item(buffer, thread_id, event, "<-", *value);
 
     /* Kritik bölgeden çıkış. */
     result = sync_unlock(&buffer->mutex, thread_id, buffer->id);

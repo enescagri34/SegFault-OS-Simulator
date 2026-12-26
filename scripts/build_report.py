@@ -158,7 +158,7 @@ table(["Hedef","Uygulamadaki karşılığı"], [
 ("Eşzamanlı çalışma","POSIX pthread ile üretici, tüketici ve aktarıcı iş parçacıkları."),
 ("Güvenli veri erişimi","FIFO dairesel tampon, mutex ve boş/dolu hücre semaforları."),
 ("Gözlemlenebilirlik","Zaman damgalı olay günlüğü ve thread/kaynak durumları."),
-("Kilitlenme analizi","Tutarlı snapshot üzerinden Wait-for Graph ve çevrim tespiti."),
+("Kilitlenme analizi","Tutarlı snapshot üzerinden Wait-for Graph, çevrim tespiti ve çizge indirgeme."),
 ("Performans","Saniyede nihai tüketim, ortalama bekleme, bloke süreleri, kilitlenme sıklığı.")], [143,AW-143])
 notice("Çalışma kapsamı: C/POSIX uygulaması, yapılandırma dosyasıyla yönetilen beş ayrı 60 saniyelik deney, gerçek terminal çıktıları ve sonuçların karşılaştırılması. CPU kullanımı isteğe bağlı metrik olarak ölçülmemiştir.")
 finish()
@@ -211,7 +211,9 @@ txt(M+168,dy,"tail = 3",size=8.5,color=TEAL)
 y=dy-13
 lines("Şekil 2. Kapasitesi 6 olan örnek tamponun kararlı durumdaki semafor değerleri.",small,7)
 sub("3.1 Bekleme ve iptal")
-lines("Semafor beklemesi zaman sınırlı denemelerle, mutex beklemesi kısa aralıklı trylock ile gerçekleştirilir. Bu sayede bir işçi, simülasyon sona erdiğinde sonsuza kadar bloke olmaz. Normal veri işleme uykusu boyunca mutex tutulmaz. Aktarıcı, giriş tamponunu bıraktıktan sonra çıkış tamponuna erişir.")
+lines("Semafor beklemesi zaman sınırlı denemelerle, mutex beklemesi kısa aralıklı trylock ile gerçekleştirilir. Bu sayede bir işçi, simülasyon sona erdiğinde sonsuza kadar bloke olmaz. Normal veri işleme uykusu boyunca mutex tutulmaz. Aktarıcı, giriş tamponunu bıraktıktan sonra çıkış tamponuna erişir. Üretim aralığı ve işlem süresi, milisaniye çözünürlüklü uyku çağrısıyla uygulanır.")
+sub("3.2 Senkronizasyonun günlükten doğrulanması")
+lines("Kilit alma, üretim/tüketim ve kilit bırakma olayları mutex tutulurken kaydedilir. Bu nedenle günlükteki sıra, tamponda gerçekleşen sırayla aynıdır: bir mutex'in aynı anda tek sahibi görünür ve hiçbir öğe eklenmeden önce tüketilmiş görünmez. Testler bu iki koşulu günlük üzerinden denetler.")
 notice("Semaforların kapasiteyi yönetmesi ve mutex'in kritik bölgeyi koruması farklı sorumluluklardır. Tüm tamponlarda aynı sıra uygulanır: önce hücre izni, sonra mutex. Yapay kilitlenme modu bunun dışında, yalnızca deney 3 için özel ve kontrollü bir senaryodur.")
 finish()
 
@@ -219,8 +221,8 @@ finish()
 header("4. Kilitlenme tespit yöntemi","WAIT-FOR GRAPH")
 lines("İzleyici, gerçek mutex sahipliği ile thread durumlarını aynı izleme kilidi altında kayıt altına alır. Snapshot mekanizması alınan tabloyu tutarlı olarak kopyalar ve tampon mutex'lerine erişmez. Böylece kendi izleme işlemi uygulama kaynaklarını bloke etmez.")
 dy=y-115
-node(M+26,dy+65,153,43,"C1 / T4","R0 sahibi")
-node(M+AW-179,dy+65,153,43,"C2 / T5","R1 sahibi")
+node(M+26,dy+65,153,43,"C1","R0 sahibi")
+node(M+AW-179,dy+65,153,43,"C2","R1 sahibi")
 arrow(M+180,dy+91,M+AW-182,dy+91,None,DANGER)
 arrow(M+AW-182,dy+73,M+180,dy+73,None,DANGER)
 txt(M+190,dy+96,"R1 bekleniyor",size=8,color=DANGER)
@@ -232,14 +234,17 @@ arrow(M+AW-102,dy+35,M+AW-102,dy+65,None,TEAL)
 y=dy-14
 lines("Şekil 3. Deney 3 için WFG çevrimi: C1, C2'nin; C2, C1'in tuttuğu mutex'i bekler.",small,8)
 sub("4.1 Algoritma")
-lines("Her bloke mutex bekleyicisi için, beklediği kaynağın mevcut sahibi ile bir yönlü kenar oluşturulur. Her düğümün en fazla bir çıkış kenarı vardır. Renk tabanlı yol taramasında aktif yol üzerindeki düğüme tekrar ulaşılması çevrim olarak değerlendirilir. Her snapshot için zaman ve alan maliyeti işçi/kaynak sayısıyla doğrusal büyür.")
-lines("Aynı çevrim peş peşe snapshot'larda devam ediyorsa tekrar sayılmaz; önceki çevrimin kenarlarıyla karşılaştırılır. Gerçekleşen yeni çevrim, olay günlüğüne ve metrik sayacına yazılır.")
-notice("Boş/dolu tampon beklemeleri ayrıca izlenir ancak bir mutex sahibini göstermediği için WFG kenarı değildir. Bu yaklaşım mutex çevrimlerini tespit eder; genel semafor kaynaklı tüm olası ilerleme engellerini kanıtlayan bir algoritma değildir.")
+lines("Her bloke mutex bekleyicisi için, beklediği kaynağın mevcut sahibi ile bir yönlü kenar oluşturulur. Her düğümün en fazla bir çıkış kenarı vardır. Renk tabanlı yol taramasında aktif yol üzerindeki düğüme tekrar ulaşılması çevrim olarak değerlendirilir. Bu taramanın zaman ve alan maliyeti işçi/kaynak sayısıyla doğrusal büyür.")
+sub("4.2 Tampon kapasitesinden doğan kilitlenme")
+lines("Aktarıcılar bir döngü oluşturuyorsa (C1: A'dan B'ye, C2: B'den A'ya) iki tampon da dolduğunda hiçbir mutex tutulmadan herkes birbirini bekleyebilir. Bir tamponu birden çok işçi açabileceğinden burada tek kenarlı çizge yetmez; çizge indirgeme uygulanır. İlerleyebilen bir işçinin sona erdirebileceği beklemeler tekrar tekrar elenir. Geriye yalnızca birbirini bekleyen işçiler kalırsa ve durumları 500 ms boyunca hiç değişmezse kilitlenme bildirilir.")
+sub("4.3 Bildirim ve kaynak çekişmesi")
+lines("Aynı çevrim peş peşe snapshot'larda devam ediyorsa tekrar sayılmaz; önceki çevrimin kenarlarıyla karşılaştırılır. Yeni çevrim, işçi ve tampon adlarıyla terminale, olay günlüğüne ve metrik sayacına yazılır. Ayrıca saniyede bir bloke işçiler bekleme nedenine göre sayılır; bekleyeni olan her mutex için sahibi ve bekleyenleri listelenir.")
+notice("Hiç üreticisi olmayan bir tamponu beklemek gibi döngü içermeyen açlık durumları kilitlenme sayılmaz. Mutex çevrimi sürerken oluşan tampon beklemeleri onun sonucu olduğundan ayrı bir kilitlenme olarak sayılmaz.")
 finish()
 
 # 6. Experiments
 header("5. Deneyler","PARAMETRELER VE ÖLÇÜM YÖNTEMİ")
-lines("Yönergedeki beş deney aynı çalışma ortamında arka arkaya, her biri 60 saniye olarak çalıştırılmıştır. Her koşu ayrı yapılandırma ve olay günlüğü kullanır; tümü kapanışta veri korunumunu sınar. İş parçacığı sayıları ve aralıklar aşağıdaki tablodadır.")
+lines("Yönergedeki beş deney aynı ortamda (Debian 13 sanal makinesi, 4 sanal çekirdek, gcc 14.2) arka arkaya, her biri 60 saniye olarak çalıştırılmıştır. Her koşu ayrı yapılandırma ve olay günlüğü kullanır; tümü kapanışta veri korunumunu sınar. İş parçacığı sayıları ve aralıklar aşağıdaki tablodadır.")
 table(["Deney","Üretici sayı / ms","Tüketici sayı / ms","Tampon","Özel durum"],[
 ("1. Düşük yük","2 / 10","2 / 10","A[6]","Temel FIFO"),
 ("2. Yüksek yük","10 / 10","10 / 10","A[20]","Yoğun eşzamanlılık"),
@@ -287,7 +292,7 @@ r1,r2,r3,r4,r5=results
 ratio=float(r2["throughput_items_s"])/max(float(r1["throughput_items_s"]),0.001)
 lines(f"Deney 1'de nihai çıktı {number(r1['throughput_items_s'],2)} öğe/sn iken deney 2'de {number(r2['throughput_items_s'],2)} öğe/sn ölçülmüştür. İşçi sayısının 4'ten 20'ye çıkarılmasıyla çıktı yaklaşık {number(ratio,2)} katına yükselmiştir. Tampon kapasitesi de değiştiğinden bu fark yalnızca thread sayısından kaynaklanmış olarak yorumlanamaz.")
 lines(f"Deney 4'te harici üreticinin 50 ms aralığı, tüketicilerin 10 ms aralığına göre daha yavaştır. Ortalama bekleme {number(r4['average_wait_ms'],2)} ms, sistem çıktısı {number(r4['throughput_items_s'],2)} öğe/sn olmuştur. Bu, üretim hızının nihai verim üzerinde sınır oluşturduğunu gösterir.")
-lines(f"Deney 5'te {number(r5['transferred'])} başarılı iç aktarım kaydedilmiştir. Nihai verim {number(r5['throughput_items_s'],2)} öğe/sn, iç pop'ları da içeren işleme verimi {number(r5['processing_items_s'],2)} öğe/sn'dir. Döngüsel veri akışı, tek başına mutex kilitlenmesi anlamına gelmez; gerçek koşuda {r5['deadlocks']} kilitlenme tespit edilmiştir.")
+lines(f"Deney 5'te {number(r5['transferred'])} başarılı iç aktarım kaydedilmiştir. Nihai verim {number(r5['throughput_items_s'],2)} öğe/sn, iç pop'ları da içeren işleme verimi {number(r5['processing_items_s'],2)} öğe/sn'dir. Döngüsel veri akışı tek başına kilitlenme anlamına gelmez: A tamponunu yalnızca tüketen iki işçi döngüyü sürekli boşaltır. Koşuda {r5['deadlocks']} kilitlenme tespit edilmiştir.")
 sub("6.3 İşçi başına bloke süreleri")
 thread_rows=[]
 for i in range(1,6):
@@ -303,12 +308,12 @@ finish()
 header("7. Sonuç","BULGULAR, SINIRLILIKLAR VE YENİDEN ÜRETİM")
 lines(f"Deney 3'te program {r3['deadlocks']} gerçek döngüsel mutex beklemesi tespit etmiş ve izleyici aynı kilitlenmeyi tekrarlı biçimde saymamıştır. Ters sırada tutulan iki mutex, süre sonunda durdurma sinyaliyle bırakılmış ve çalışma temiz sonlanmıştır. Gerçek deneyler boyunca nihai tüketim, kalan veri ve kapanıştaki aktarıcı verisi toplamı üretilen öğe sayısına eşittir.")
 sub("7.1 Doğrulama")
-lines("Tampon FIFO ve dairesel indeks kontrolleri, boş/dolu tampon iptali, 4 üretici ve 4 tüketicinin 12.000 benzersiz öğeyi kayıpsız aktarması, aktarma zinciri, hata durumları ve güvenli durdurma test edilmiştir. Ek takım modülü testleri ayrıştırıcı hata durumlarını, gerçek mutex sahipliğini, 400 eşzamanlı log satırını ve gerçek deadlock tespitini kapsar.")
+lines("Tampon FIFO ve dairesel indeks kontrolleri, boş/dolu tampon iptali, 4 üretici ve 4 tüketicinin 12.000 benzersiz öğeyi kayıpsız aktarması, aktarma zinciri, hata durumları ve güvenli durdurma test edilmiştir. Ek takım modülü testleri ayrıştırıcı hata durumlarını, gerçek mutex sahipliğini, 400 eşzamanlı log satırını, mutex ve kapasite kaynaklı kilitlenme tespitini ve kilitlenmeyen döngüsel akışta yanlış alarm verilmediğini kapsar.")
 sub("7.2 Sınırlılıklar")
 lines("Performans sonuçları bu çalışma ortamındaki tek koşu ölçümleridir; donanım, işletim sistemi zamanlayıcısı ve loglama maliyetinden etkilenir. CPU kullanım ölçümü yapılmamıştır. İzleyici 20 ms aralığında örnek alır; bundan kısa süreli beklemeler snapshot'a yansımayabilir. Metrikler süre sonu iptal gecikmelerini küçük ölçüde kapsayabilir.")
 sub("7.3 Teslim ve yeniden üretim")
 lines("Kaynak kodları, Makefile, README, beş yapılandırma, terminal özetleri, olay örnekleri ve CSV sonuçları GitHub deposundadır. Deney çalıştırıcısı her koşuyu sırayla yürütür; sonuç ayrıştırıcısı süre, veri korunumu ve kilitlenme sayısını doğrular. Tam loglar yeniden çalıştırılarak elde edilebilir.")
-notice("Kaynak: Sakarya Üniversitesi Bilgisayar Mühendisliği, 2026-2027 Güz İşletim Sistemleri Dersi Projesi yönergesi. Ölçüm kaynağı: logs/experiment1.log – logs/experiment5.log ve bunlardan türetilen logs/experiment_results.csv. Grup üyelerinin raporu ve uygulamayı teslim öncesinde birlikte doğrulaması gerekir.")
+notice("Kaynak: Sakarya Üniversitesi Bilgisayar Mühendisliği, 2026-2027 Güz İşletim Sistemleri Dersi Projesi yönergesi. Ölçüm kaynağı: logs/experiment1.log – logs/experiment5.log ve bunlardan türetilen logs/experiment_results.csv.")
 finish()
 assert page == 9
 c.save()

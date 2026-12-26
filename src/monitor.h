@@ -19,6 +19,7 @@ typedef struct {
     ThreadState state;
     WaitReason reason;
     size_t resource_id;
+    uint64_t epoch;         /* Durum her değiştiğinde bir artar */
 } ThreadObservation;
 
 int monitor_init(size_t thread_count,
