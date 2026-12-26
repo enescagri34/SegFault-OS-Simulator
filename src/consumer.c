@@ -45,26 +45,24 @@ void *consumer_run(void *arg)
 
     while (!atomic_load(ctx->stop)) {
         int value;
-        rc = buffer_pop(input, &value, ctx->thread_id, ctx->stop);
+        rc = buffer_pop_event(input, &value, ctx->thread_id, ctx->stop,
+                              "CONSUMED");
         if (rc != 0)
             break;
 
         ctx->consumed++;
         core_consumption(ctx->thread_id, !transformer);
-        core_log(config->name, "CONSUMED %d <- buffer %zu",
-                 value, config->input_buffer);
 
         /* İşleme sırasında hiçbir tampon mutex'i tutulmaz. */
         if (!worker_delay(ctx))
             break;
 
         if (transformer) {
-            rc = buffer_push(output, value, ctx->thread_id, ctx->stop);
+            rc = buffer_push_event(output, value, ctx->thread_id, ctx->stop,
+                                   "TRANSFERRED");
             if (rc != 0)
                 break;
             ctx->transferred++;
-            core_log(config->name, "TRANSFERRED %d -> buffer %zu",
-                     value, config->output_buffer);
         }
     }
 

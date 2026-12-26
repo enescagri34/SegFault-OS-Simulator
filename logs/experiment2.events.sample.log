@@ -1,55 +1,55 @@
 First 30 events (sample; full file is in build/experiments):
-[     0.001] T10 WAIT buffer=0 reason=empty
-[     0.001] T11 WAIT buffer=0 reason=empty
-[     0.001] T12 WAIT buffer=0 reason=empty
-[     0.002] T13 WAIT buffer=0 reason=empty
-[     0.002] T14 WAIT buffer=0 reason=empty
-[     0.002] T15 WAIT buffer=0 reason=empty
-[     0.002] T16 WAIT buffer=0 reason=empty
-[     0.002] T17 WAIT buffer=0 reason=empty
-[     0.003] T18 WAIT buffer=0 reason=empty
-[     0.003] T19 WAIT buffer=0 reason=empty
-[     0.010] T0 MUTEX R0 acquired
-[     0.010] T0 MUTEX R0 released
-[     0.010] P1 PRODUCED 1 -> buffer 0
-[     0.010] T10 MUTEX R0 acquired
-[     0.010] T10 MUTEX R0 released
-[     0.010] C1 CONSUMED 1 <- buffer 0
-[     0.010] T1 MUTEX R0 acquired
-[     0.010] T1 MUTEX R0 released
-[     0.010] P2 PRODUCED 1 -> buffer 0
-[     0.010] T11 MUTEX R0 acquired
-[     0.010] T11 MUTEX R0 released
-[     0.010] C2 CONSUMED 1 <- buffer 0
-[     0.010] T2 MUTEX R0 acquired
-[     0.010] T2 MUTEX R0 released
-[     0.010] P3 PRODUCED 1 -> buffer 0
-[     0.010] T12 MUTEX R0 acquired
-[     0.010] T12 MUTEX R0 released
-[     0.010] C3 CONSUMED 1 <- buffer 0
-[     0.010] T3 MUTEX R0 acquired
-[     0.010] T3 MUTEX R0 released
+[     0.000] C1 WAIT buffer R0(A) reason=empty
+[     0.000] C2 WAIT buffer R0(A) reason=empty
+[     0.000] C3 WAIT buffer R0(A) reason=empty
+[     0.000] C4 WAIT buffer R0(A) reason=empty
+[     0.000] C5 WAIT buffer R0(A) reason=empty
+[     0.000] C6 WAIT buffer R0(A) reason=empty
+[     0.000] C7 WAIT buffer R0(A) reason=empty
+[     0.001] C8 WAIT buffer R0(A) reason=empty
+[     0.001] C9 WAIT buffer R0(A) reason=empty
+[     0.001] C10 WAIT buffer R0(A) reason=empty
+[     0.010] P1 MUTEX R0(A) acquired
+[     0.010] P1 PRODUCED 1 -> buffer A
+[     0.010] P1 MUTEX R0(A) released
+[     0.010] P3 WAIT mutex R0(A)
+[     0.010] P2 MUTEX R0(A) acquired
+[     0.010] P2 PRODUCED 1 -> buffer A
+[     0.010] P2 MUTEX R0(A) released
+[     0.010] C1 MUTEX R0(A) acquired
+[     0.010] C1 CONSUMED 1 <- buffer A
+[     0.010] C1 MUTEX R0(A) released
+[     0.010] P5 MUTEX R0(A) acquired
+[     0.010] P5 PRODUCED 1 -> buffer A
+[     0.010] P5 MUTEX R0(A) released
+[     0.010] C2 MUTEX R0(A) acquired
+[     0.010] C2 CONSUMED 1 <- buffer A
+[     0.010] C2 MUTEX R0(A) released
+[     0.010] C3 MUTEX R0(A) acquired
+[     0.010] C3 CONSUMED 1 <- buffer A
+[     0.010] C3 MUTEX R0(A) released
+[     0.010] P4 MUTEX R0(A) acquired
 
 Deadlock detection events:
 
 Last 20 events:
-[    59.997] T14 MUTEX R0 released
-[    59.997] C5 CONSUMED 5822 <- buffer 0
-[    59.997] T12 MUTEX R0 acquired
-[    59.997] T12 MUTEX R0 released
-[    59.997] C3 CONSUMED 5814 <- buffer 0
-[    60.001] T19 MUTEX R0 acquired
-[    60.001] T19 MUTEX R0 released
-[    60.001] C10 CONSUMED 5805 <- buffer 0
-[    60.004] T6 MUTEX R0 acquired
-[    60.004] T6 MUTEX R0 released
-[    60.004] P7 PRODUCED 5815 -> buffer 0
-[    60.004] T10 MUTEX R0 acquired
-[    60.004] T10 MUTEX R0 released
-[    60.004] C1 CONSUMED 5828 <- buffer 0
-[    60.004] T0 MUTEX R0 acquired
-[    60.004] T0 MUTEX R0 released
-[    60.004] P1 PRODUCED 5823 -> buffer 0
-[    60.005] T13 MUTEX R0 acquired
-[    60.005] T13 MUTEX R0 released
-[    60.005] C4 CONSUMED 5833 <- buffer 0
+[    60.000] P10 PRODUCED 5926 -> buffer A
+[    60.000] P10 MUTEX R0(A) released
+[    60.001] P4 MUTEX R0(A) acquired
+[    60.001] P4 PRODUCED 5928 -> buffer A
+[    60.001] P4 MUTEX R0(A) released
+[    60.001] C10 MUTEX R0(A) acquired
+[    60.001] C10 CONSUMED 5927 <- buffer A
+[    60.001] C10 MUTEX R0(A) released
+[    60.003] C5 MUTEX R0(A) acquired
+[    60.003] C5 CONSUMED 5927 <- buffer A
+[    60.003] C5 MUTEX R0(A) released
+[    60.004] C7 MUTEX R0(A) acquired
+[    60.004] C7 CONSUMED 5928 <- buffer A
+[    60.004] C7 MUTEX R0(A) released
+[    60.005] P9 MUTEX R0(A) acquired
+[    60.005] P9 PRODUCED 5928 -> buffer A
+[    60.005] P9 MUTEX R0(A) released
+[    60.005] C8 MUTEX R0(A) acquired
+[    60.005] C8 CONSUMED 5926 <- buffer A
+[    60.005] C8 MUTEX R0(A) released

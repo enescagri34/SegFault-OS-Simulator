@@ -1,7 +1,7 @@
-gcc (Debian 14.2.0-19) 14.2.0
+== AddressSanitizer + UndefinedBehaviorSanitizer (make test)
 mkdir -p build
-gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread tests/test_buffer.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_buffer -pthread
-gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread tests/test_workers.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_workers -pthread
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_buffer.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_buffer -pthread
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_workers.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_workers -pthread
 timeout 15s ./build/test_buffer
 [PASS] Buffer creation
 [PASS] Buffer push
@@ -21,23 +21,57 @@ timeout 15s ./build/test_workers
 [PASS] Opposite mutex acquisition: cancellation releases both locks
 [PASS] Invalid worker configuration safely stops simulation
 ALL WORKER TESTS PASSED!
-gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread -DSEGFAULT_INTEGRATED tests/test_core_hooks.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_core_hooks -pthread
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSEGFAULT_INTEGRATED tests/test_core_hooks.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_core_hooks -pthread
 timeout 15s ./build/test_core_hooks
 [PASS] Full-mode core calls monitoring, metrics and logging interfaces
 [PASS] Real circular wait visible through monitor interface; clean shutdown
 ALL CORE HOOK TESTS PASSED (test doubles only)
-gcc -D_POSIX_C_SOURCE=200809L -DSEGFAULT_INTEGRATED -Isrc -std=c11 -Wall -Wextra -Wpedantic -g -pthread -fsyntax-only src/main.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c
-CORE DEMO (monitoring, configuration and metrics modules not linked)
-Starting 4 workers, 2 buffers, 2 s
-Elapsed: 2.009 s | Produced: 203 | Final consumed: 196 | Transferred: 196 | Remaining: 6 | In flight at stop: 1
-Simulation stopped cleanly.
-Five repeated worker and hook test runs passed.
-CORE DEMO (monitoring, configuration and metrics modules not linked)
-Starting 4 workers, 2 buffers, 2 s
-Elapsed: 0.203 s | Produced: 25 | Final consumed: 18 | Transferred: 18 | Remaining: 6 | In flight at stop: 1
-Simulation stopped cleanly.
-[PASS] SIGTERM clean shutdown
-ASan/UBSan checks (-Werror, leak detection disabled: LeakSanitizer unavailable in this environment)
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSEGFAULT_INTEGRATED tests/test_team.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c src/config.c src/metrics.c src/monitor.c src/logger.c src/deadlock.c -o build/test_team -pthread
+timeout 15s ./build/test_team
+/tmp/segfault-config-QFnygE: C2 has no interval (e.g. P1:10)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE: P1 uses undefined buffer Z
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:3: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:6: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+/tmp/segfault-config-QFnygE:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-QFnygE: configuration rejected (Invalid argument)
+[PASS] Parser: ordered/unordered declarations, exact experiment 5 topology, 12 invalid cases
+[PASS] Monitor actual mutex ownership, contention, wrong-owner release and snapshot
+[PASS] Logger: 400 complete and unique concurrent lines
+[     0.071] DEADLOCK DEADLOCK DETECTED (circular wait, new cycle)
+[     0.071] DEADLOCK WFG T0 -> T1 (mutex R1)
+[     0.071] DEADLOCK WFG T1 -> T0 (mutex R0)
+[PASS] Real deadlock detector: repeated snapshots count one actual cycle; safe cleanup
+[     0.526] DEADLOCK DEADLOCK DETECTED (circular wait on buffer capacity)
+[     0.526] DEADLOCK WFG P1 -> {C1} (full buffer R0(A))
+[     0.526] DEADLOCK WFG C1 -> {C2} (full buffer R1(B))
+[     0.526] DEADLOCK WFG C2 -> {C1} (full buffer R0(A))
+[     1.001] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=3
+[PASS] Full-buffer circular wait: detected exactly once; log order is consistent
+[     1.010] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[PASS] Circular data flow with a final consumer: no false deadlock
+ALL TEAM MODULE TESTS PASSED!
+
+== ThreadSanitizer (make test)
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -O1 -fsanitize=thread tests/test_buffer.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_buffer -pthread
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -O1 -fsanitize=thread tests/test_workers.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_workers -pthread
+timeout 15s ./build/test_buffer
 [PASS] Buffer creation
 [PASS] Buffer push
 [PASS] Buffer pop and FIFO
@@ -48,6 +82,7 @@ ASan/UBSan checks (-Werror, leak detection disabled: LeakSanitizer unavailable i
 [PASS] 10000 items transferred correctly
 
 ALL BUFFER TESTS PASSED!
+timeout 15s ./build/test_workers
 [PASS] Invalid buffer capacities rejected
 [PASS] MPMC: 12000 unique items, no loss or duplicates
 [PASS] Producer -> A -> transformer -> B -> consumer; item conservation
@@ -55,7 +90,48 @@ ALL BUFFER TESTS PASSED!
 [PASS] Opposite mutex acquisition: cancellation releases both locks
 [PASS] Invalid worker configuration safely stops simulation
 ALL WORKER TESTS PASSED!
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -O1 -fsanitize=thread -DSEGFAULT_INTEGRATED tests/test_core_hooks.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c -o build/test_core_hooks -pthread
+timeout 15s ./build/test_core_hooks
 [PASS] Full-mode core calls monitoring, metrics and logging interfaces
 [PASS] Real circular wait visible through monitor interface; clean shutdown
 ALL CORE HOOK TESTS PASSED (test doubles only)
-[PASS] AddressSanitizer and UndefinedBehaviorSanitizer
+gcc -D_POSIX_C_SOURCE=200809L -Isrc -std=c11 -Wall -Wextra -Wpedantic -Werror -g -pthread -O1 -fsanitize=thread -DSEGFAULT_INTEGRATED tests/test_team.c src/buffer.c src/sync.c src/producer.c src/consumer.c src/worker.c src/common/utils.c src/config.c src/metrics.c src/monitor.c src/logger.c src/deadlock.c -o build/test_team -pthread
+timeout 15s ./build/test_team
+/tmp/segfault-config-y4DKcE: C2 has no interval (e.g. P1:10)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE: P1 uses undefined buffer Z
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:3: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:1: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:6: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:4: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+/tmp/segfault-config-y4DKcE:2: invalid configuration (Invalid argument)
+/tmp/segfault-config-y4DKcE: configuration rejected (Invalid argument)
+[PASS] Parser: ordered/unordered declarations, exact experiment 5 topology, 12 invalid cases
+[PASS] Monitor actual mutex ownership, contention, wrong-owner release and snapshot
+[PASS] Logger: 400 complete and unique concurrent lines
+[     0.071] DEADLOCK DEADLOCK DETECTED (circular wait, new cycle)
+[     0.071] DEADLOCK WFG T0 -> T1 (mutex R1)
+[     0.071] DEADLOCK WFG T1 -> T0 (mutex R0)
+[PASS] Real deadlock detector: repeated snapshots count one actual cycle; safe cleanup
+[     0.526] DEADLOCK DEADLOCK DETECTED (circular wait on buffer capacity)
+[     0.527] DEADLOCK WFG P1 -> {C1} (full buffer R0(A))
+[     0.527] DEADLOCK WFG C1 -> {C2} (full buffer R1(B))
+[     0.527] DEADLOCK WFG C2 -> {C1} (full buffer R0(A))
+[     1.003] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=3
+[PASS] Full-buffer circular wait: detected exactly once; log order is consistent
+[     1.000] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[PASS] Circular data flow with a final consumer: no false deadlock
+ALL TEAM MODULE TESTS PASSED!

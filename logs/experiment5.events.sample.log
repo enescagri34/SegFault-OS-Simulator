@@ -1,55 +1,55 @@
 First 30 events (sample; full file is in build/experiments):
-[     0.000] T2 WAIT buffer=0 reason=empty
-[     0.000] T4 WAIT buffer=1 reason=empty
-[     0.000] T3 WAIT buffer=0 reason=empty
-[     0.000] T5 WAIT buffer=1 reason=empty
-[     0.000] T7 WAIT buffer=1 reason=empty
-[     0.001] T8 WAIT buffer=1 reason=empty
-[     0.001] T6 WAIT buffer=1 reason=empty
-[     0.001] T9 WAIT buffer=1 reason=empty
-[     0.001] T10 WAIT buffer=0 reason=empty
-[     0.001] T11 WAIT buffer=0 reason=empty
-[     0.101] T0 MUTEX R0 acquired
-[     0.101] T0 MUTEX R0 released
-[     0.101] P1 PRODUCED 1 -> buffer 0
-[     0.101] T1 MUTEX R0 acquired
-[     0.101] T1 MUTEX R0 released
-[     0.101] P2 PRODUCED 1 -> buffer 0
-[     0.101] T3 MUTEX R0 acquired
-[     0.101] T3 MUTEX R0 released
-[     0.101] C2 CONSUMED 1 <- buffer 0
-[     0.102] T11 MUTEX R0 acquired
-[     0.102] T11 MUTEX R0 released
-[     0.102] C10 CONSUMED 1 <- buffer 0
-[     0.111] T3 MUTEX R1 acquired
-[     0.111] T3 MUTEX R1 released
-[     0.111] C2 TRANSFERRED 1 -> buffer 1
-[     0.111] T3 WAIT buffer=0 reason=empty
-[     0.111] T5 MUTEX R1 acquired
-[     0.111] T5 MUTEX R1 released
-[     0.111] C4 CONSUMED 1 <- buffer 1
-[     0.112] T11 WAIT buffer=0 reason=empty
+[     0.000] C1 WAIT buffer R0(A) reason=empty
+[     0.000] C2 WAIT buffer R0(A) reason=empty
+[     0.000] C3 WAIT buffer R1(B) reason=empty
+[     0.000] C4 WAIT buffer R1(B) reason=empty
+[     0.000] C5 WAIT buffer R1(B) reason=empty
+[     0.000] C6 WAIT buffer R1(B) reason=empty
+[     0.000] C7 WAIT buffer R1(B) reason=empty
+[     0.000] C8 WAIT buffer R1(B) reason=empty
+[     0.000] C9 WAIT buffer R0(A) reason=empty
+[     0.000] C10 WAIT buffer R0(A) reason=empty
+[     0.101] P1 MUTEX R0(A) acquired
+[     0.101] P1 PRODUCED 1 -> buffer A
+[     0.101] P1 MUTEX R0(A) released
+[     0.101] P2 MUTEX R0(A) acquired
+[     0.101] P2 PRODUCED 1 -> buffer A
+[     0.101] P2 MUTEX R0(A) released
+[     0.101] C1 MUTEX R0(A) acquired
+[     0.101] C1 CONSUMED 1 <- buffer A
+[     0.101] C1 MUTEX R0(A) released
+[     0.101] C2 MUTEX R0(A) acquired
+[     0.101] C2 CONSUMED 1 <- buffer A
+[     0.101] C2 MUTEX R0(A) released
+[     0.111] C2 MUTEX R1(B) acquired
+[     0.111] C2 TRANSFERRED 1 -> buffer B
+[     0.111] C2 MUTEX R1(B) released
+[     0.111] C2 WAIT buffer R0(A) reason=empty
+[     0.111] C3 MUTEX R1(B) acquired
+[     0.111] C3 CONSUMED 1 <- buffer B
+[     0.111] C3 MUTEX R1(B) released
+[     0.111] C1 MUTEX R1(B) acquired
 
 Deadlock detection events:
 
 Last 20 events:
-[    59.955] T4 MUTEX R0 released
-[    59.955] C3 TRANSFERRED 584 -> buffer 0
-[    59.955] T4 WAIT buffer=1 reason=empty
-[    59.955] T10 MUTEX R0 acquired
-[    59.955] T10 MUTEX R0 released
-[    59.955] C9 CONSUMED 584 <- buffer 0
-[    59.965] T10 WAIT buffer=0 reason=empty
-[    59.985] T0 MUTEX R0 acquired
-[    59.985] T0 MUTEX R0 released
-[    59.985] P1 PRODUCED 582 -> buffer 0
-[    59.985] T3 MUTEX R0 acquired
-[    59.985] T3 MUTEX R0 released
-[    59.985] C2 CONSUMED 582 <- buffer 0
-[    59.996] T3 MUTEX R1 acquired
-[    59.996] T3 MUTEX R1 released
-[    59.996] C2 TRANSFERRED 582 -> buffer 1
-[    59.996] T3 WAIT buffer=0 reason=empty
-[    59.996] T4 MUTEX R1 acquired
-[    59.996] T4 MUTEX R1 released
-[    59.996] C3 CONSUMED 582 <- buffer 1
+[    59.861] P2 MUTEX R0(A) released
+[    59.861] C9 MUTEX R0(A) acquired
+[    59.861] C9 CONSUMED 591 <- buffer A
+[    59.861] C9 MUTEX R0(A) released
+[    59.871] C10 WAIT buffer R0(A) reason=empty
+[    59.871] C9 WAIT buffer R0(A) reason=empty
+[    59.962] P1 MUTEX R0(A) acquired
+[    59.962] P1 PRODUCED 592 -> buffer A
+[    59.962] P1 MUTEX R0(A) released
+[    59.962] P2 MUTEX R0(A) acquired
+[    59.962] P2 PRODUCED 592 -> buffer A
+[    59.962] P2 MUTEX R0(A) released
+[    59.962] C10 MUTEX R0(A) acquired
+[    59.962] C10 CONSUMED 592 <- buffer A
+[    59.962] C10 MUTEX R0(A) released
+[    59.962] C9 MUTEX R0(A) acquired
+[    59.962] C9 CONSUMED 592 <- buffer A
+[    59.962] C9 MUTEX R0(A) released
+[    59.973] C10 WAIT buffer R0(A) reason=empty
+[    59.973] C9 WAIT buffer R0(A) reason=empty

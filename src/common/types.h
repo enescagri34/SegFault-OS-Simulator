@@ -8,6 +8,9 @@
 /* İş parçacığı ve tampon isimlerinin maksimum uzunluğu */
 #define MAX_NAME_LENGTH 32
 
+/* Logdaki "R<numara>(<tampon adı>)" metni için yeterli uzunluk */
+#define LOG_RESOURCE_LENGTH (MAX_NAME_LENGTH + 24)
+
 /* Geçerli bir tampon bağlantısı olmadığını belirtir */
 #define NO_BUFFER SIZE_MAX
 

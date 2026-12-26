@@ -39,11 +39,11 @@ Sakarya Üniversitesi Bilgisayar Mühendisliği Bölümü 2026-2027 Güz Dönemi
 
 ## Proje Durumu
 
-Tam sürüm derlenebilir. Beş zorunlu deneyin ölçümleri, test kayıtları ve teknik rapor depoda bulunmaktadır. Grupça son kod ve rapor incelemesi yapılmalıdır.
+Tam sürüm derlenebilir. Beş zorunlu deneyin ölçümleri, test kayıtları ve teknik rapor depoda bulunmaktadır.
 
 ## Teslim Tarihi
 
-Yönergede 27 Aralık 2026 - 23.59 belirtilmiştir; ekip tarafından 28 Aralık güncel teslim günü olarak bildirilmiştir. SABİS'teki güncel teslim saatini kontrol edin.
+27 Aralık 2026 - 23.59
 
 ## Derleme ve çekirdek testleri
 
@@ -67,6 +67,21 @@ sonra diğerinin kilidini bekler. Durdurma sinyali sonunda kilitleri
 güvenle bırakır; tespit ve olay sayımı gerçek deadlock modülüne aittir.
 Diğer deneylerde `--deadlock` kullanılmamalıdır.
 
+## Olay günlüğü
+
+Her üretim/tüketim olayı, ilgili mutex tutulurken yazılır. Bu nedenle günlükteki
+sıra tamponda gerçekleşen sırayla aynıdır:
+
+```text
+[     0.010] P1 MUTEX R0(A) acquired
+[     0.010] P1 PRODUCED 1 -> buffer A
+[     0.010] P1 MUTEX R0(A) released
+```
+
+`R0(A)`, A tamponunu koruyan 0 numaralı kaynaktır (mutex). `WAIT` satırları
+bloke olunan anı, `CONTENTION` satırları bir mutex'in sahibini ve bekleyenlerini,
+`WFG` satırları kilitlenmedeki "kim kimi bekliyor" kenarlarını gösterir.
+
 ## Entegrasyon sözleşmesi
 
 - `monitor_try_acquire` POSIX `pthread_mutex_trylock` gibi 0, EBUSY veya
@@ -76,7 +91,8 @@ Diğer deneylerde `--deadlock` kullanılmamalıdır.
   yalnızca snapshot okumalıdır.
 - Kimlikler yapılandırma dizilerinin sıfır tabanlı indeksleridir. Mutex
   kaynak kimliği tampon indeksidir. `WAIT_BUFFER_EMPTY/FULL` kapasite
-  beklemesidir ve tek başına mutex deadlock'u değildir.
+  beklemesidir; tek başına deadlock değildir, ancak bekleyenler yalnızca
+  birbirlerini bekliyorsa kapasite kilitlenmesi olarak bildirilir.
 - `metrics_record_production` harici üreticinin başarılı push'unu,
   `metrics_record_consumption` başarılı pop'u ölçer. `final_consumption=true`
   sistemden çıkan öğedir; aktarıcı pop'larında false geçilir. Aktarım
@@ -89,7 +105,7 @@ Diğer deneylerde `--deadlock` kullanılmamalıdır.
   başarısız yüklemede de `config_free` çağrısını güvenli desteklemelidir.
 - `make test` FIFO, MPMC stres, pipeline, durdurma, ters kilitlerin
   bırakılması ve test taklitleri ile arayüz çağrılarını sınar.
-  Ayrıca gerçek takım modüllerini, yapılandırma, sahiplik, eşzamanlı log ve deadlock olay sayımı üzerinden sınar.
+  Ayrıca gerçek takım modüllerini, yapılandırma, sahiplik, eşzamanlı log, log sırası, mutex ve kapasite kilitlenmesi üzerinden sınar.
 
 ## Zorunlu performans deneyleri
 
@@ -110,8 +126,10 @@ döngüsel veri aktarımı normal çalışır; yapay deadlock seçeneği kapalı
 
 Performans ölçümleri tek bir çalışma ortamında yapılan tek koşudan alınmıştır;
 aynı yapılandırma farklı donanımda farklı sayısal sonuç verebilir.
-Kilitlenme izleyicisi mutex sahipliği çevrimlerini tespit eder; sıradan tampon
-kapasitesi beklemeleri yanlış biçimde deadlock sayılmaz.
+Kilitlenme izleyicisi iki tür döngüsel beklemeyi tespit eder: mutex sahipliği
+çevrimleri ve dolu/boş tamponların karşılıklı beklenmesi (ör. `A>C1>B` ile `B>C2>A`
+iken iki tamponun da dolması). İlerleyebilen bir işçinin sona erdirebileceği
+sıradan kapasite beklemeleri deadlock sayılmaz.
 
 ## Teslim ZIP paketi
 

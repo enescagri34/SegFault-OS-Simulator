@@ -17,6 +17,21 @@ int buffer_push(Buffer *buffer, int value,
 int buffer_pop(Buffer *buffer, int *value,
                size_t thread_id, const atomic_bool *stop);
 
+/* Yukarıdaki işlemlerin olay kaydı yapan biçimleri. event ("PRODUCED",
+ * "CONSUMED" vb.) mutex tutulurken loglanır; bu nedenle günlükteki sıra
+ * tamponda gerçekleşen sırayla aynıdır. event NULL ise kayıt yapılmaz. */
+int buffer_push_event(Buffer *buffer, int value, size_t thread_id,
+                      const atomic_bool *stop, const char *event);
+
+int buffer_pop_event(Buffer *buffer, int *value, size_t thread_id,
+                     const atomic_bool *stop, const char *event);
+
+/* Dolu/boş kontrolleri: o anki durumu mutex altında okur.
+ * Ekleme/çıkarma kararı bunlara değil semaforlara dayanır; çünkü sonuç,
+ * fonksiyon döndükten sonra başka bir işçi tarafından değiştirilebilir. */
+bool buffer_is_full(Buffer *buffer);
+bool buffer_is_empty(Buffer *buffer);
+
 /* İzleyici bu fonksiyonu kullanmaz; kapanıştan sonra güvenli sayım. */
 size_t buffer_count(Buffer *buffer);
 

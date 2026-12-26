@@ -1,84 +1,85 @@
 Starting 20 workers, 1 buffers, 60 s
-[     1.018] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     2.028] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     3.041] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     4.052] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     5.057] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     6.057] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     1.012] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     2.021] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     3.032] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     4.041] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     5.051] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     6.061] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
 [     7.071] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     8.086] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[     9.105] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    10.124] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    11.138] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    12.150] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    13.161] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    14.173] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    15.176] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    16.176] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    17.185] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    18.197] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    19.208] MONITOR blocked mutex=1 buffer_empty=0 buffer_full=0
-[    20.221] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    21.230] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    22.241] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    23.242] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    24.259] MONITOR blocked mutex=2 buffer_empty=2 buffer_full=0
-[    25.262] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    26.272] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    27.283] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    28.299] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    29.309] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    30.320] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    31.332] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    32.342] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    33.352] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    34.364] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    35.374] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    36.379] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    37.393] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    38.397] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    39.416] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    40.429] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    41.433] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    42.452] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    43.471] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    44.478] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    45.488] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    46.504] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    47.529] MONITOR blocked mutex=16 buffer_empty=1 buffer_full=0
-[    48.544] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    49.556] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    50.575] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    51.588] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    52.600] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    53.609] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    54.621] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    55.631] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    56.644] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    57.653] MONITOR blocked mutex=1 buffer_empty=0 buffer_full=0
-[    58.665] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
-[    59.669] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     8.080] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[     9.089] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    10.099] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    11.108] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    12.117] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    13.127] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    14.138] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    15.147] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    16.156] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    17.165] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    18.176] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    19.186] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    20.196] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    21.205] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    22.215] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    23.224] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    24.233] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    25.243] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    26.252] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    27.261] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    28.271] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    29.281] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    30.291] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    31.301] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    32.311] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    33.320] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    34.330] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    35.339] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    36.349] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    37.359] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    38.368] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    39.378] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    40.387] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    41.396] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    42.405] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    43.415] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    44.425] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    45.435] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    46.444] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    47.454] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    48.464] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    49.473] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    50.483] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    51.492] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    52.502] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    53.512] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    54.521] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    55.531] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    56.542] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    57.551] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    58.562] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
+[    59.571] MONITOR blocked mutex=0 buffer_empty=0 buffer_full=0
 PERFORMANCE SUMMARY
-THREAD id=0 produced=5823 consumed=0 final=0 wait_events=103 blocked_ms=287.899
-THREAD id=1 produced=5819 consumed=0 final=0 wait_events=113 blocked_ms=280.618
-THREAD id=2 produced=5826 consumed=0 final=0 wait_events=109 blocked_ms=271.344
-THREAD id=3 produced=5810 consumed=0 final=0 wait_events=86 blocked_ms=245.607
-THREAD id=4 produced=5805 consumed=0 final=0 wait_events=109 blocked_ms=261.524
-THREAD id=5 produced=5828 consumed=0 final=0 wait_events=85 blocked_ms=244.771
-THREAD id=6 produced=5815 consumed=0 final=0 wait_events=107 blocked_ms=245.101
-THREAD id=7 produced=5824 consumed=0 final=0 wait_events=110 blocked_ms=361.485
-THREAD id=8 produced=5828 consumed=0 final=0 wait_events=97 blocked_ms=265.112
-THREAD id=9 produced=5833 consumed=0 final=0 wait_events=79 blocked_ms=205.982
-THREAD id=10 produced=0 consumed=5827 final=5827 wait_events=159 blocked_ms=282.858
-THREAD id=11 produced=0 consumed=5820 final=5820 wait_events=247 blocked_ms=320.996
-THREAD id=12 produced=0 consumed=5826 final=5826 wait_events=254 blocked_ms=274.016
-THREAD id=13 produced=0 consumed=5811 final=5811 wait_events=226 blocked_ms=491.513
-THREAD id=14 produced=0 consumed=5814 final=5814 wait_events=178 blocked_ms=270.273
-THREAD id=15 produced=0 consumed=5825 final=5825 wait_events=187 blocked_ms=259.499
-THREAD id=16 produced=0 consumed=5819 final=5819 wait_events=157 blocked_ms=305.810
-THREAD id=17 produced=0 consumed=5823 final=5823 wait_events=203 blocked_ms=251.294
-THREAD id=18 produced=0 consumed=5821 final=5821 wait_events=214 blocked_ms=314.170
-THREAD id=19 produced=0 consumed=5819 final=5819 wait_events=226 blocked_ms=338.547
-METRICS elapsed_s=60.006 produced=58211 consumed=58205 final=58205 throughput_items_s=969.980 processing_items_s=969.980 wait_events=3049 average_wait_ms=1.895 blocked_s=5.778419 deadlocks=0 deadlocks_per_min=0.000
-Elapsed: 60.006 s | Produced: 58211 | Final consumed: 58205 | Transferred: 0 | Remaining: 6 | In flight at stop: 0
+THREAD id=0 name=P1 produced=5927 consumed=0 final=0 wait_events=79 blocked_ms=88.666
+THREAD id=1 name=P2 produced=5927 consumed=0 final=0 wait_events=93 blocked_ms=108.062
+THREAD id=2 name=P3 produced=5928 consumed=0 final=0 wait_events=80 blocked_ms=91.428
+THREAD id=3 name=P4 produced=5928 consumed=0 final=0 wait_events=82 blocked_ms=96.555
+THREAD id=4 name=P5 produced=5927 consumed=0 final=0 wait_events=93 blocked_ms=109.550
+THREAD id=5 name=P6 produced=5928 consumed=0 final=0 wait_events=91 blocked_ms=106.714
+THREAD id=6 name=P7 produced=5925 consumed=0 final=0 wait_events=108 blocked_ms=128.159
+THREAD id=7 name=P8 produced=5926 consumed=0 final=0 wait_events=92 blocked_ms=107.169
+THREAD id=8 name=P9 produced=5928 consumed=0 final=0 wait_events=92 blocked_ms=106.243
+THREAD id=9 name=P10 produced=5926 consumed=0 final=0 wait_events=97 blocked_ms=114.323
+THREAD id=10 name=C1 produced=0 consumed=5930 final=5930 wait_events=663 blocked_ms=118.558
+THREAD id=11 name=C2 produced=0 consumed=5928 final=5928 wait_events=627 blocked_ms=136.980
+THREAD id=12 name=C3 produced=0 consumed=5923 final=5923 wait_events=683 blocked_ms=179.505
+THREAD id=13 name=C4 produced=0 consumed=5929 final=5929 wait_events=626 blocked_ms=127.537
+THREAD id=14 name=C5 produced=0 consumed=5926 final=5926 wait_events=682 blocked_ms=161.277
+THREAD id=15 name=C6 produced=0 consumed=5926 final=5926 wait_events=705 blocked_ms=162.950
+THREAD id=16 name=C7 produced=0 consumed=5927 final=5927 wait_events=868 blocked_ms=146.981
+THREAD id=17 name=C8 produced=0 consumed=5928 final=5928 wait_events=608 blocked_ms=140.436
+THREAD id=18 name=C9 produced=0 consumed=5926 final=5926 wait_events=595 blocked_ms=160.676
+THREAD id=19 name=C10 produced=0 consumed=5925 final=5925 wait_events=627 blocked_ms=162.737
+METRICS elapsed_s=60.005 produced=59270 consumed=59268 final=59268 throughput_items_s=987.711 processing_items_s=987.711 wait_events=7591 average_wait_ms=0.337 blocked_s=2.554506 deadlocks=0 deadlocks_per_min=0.000
+BUFFER A: 2/20
+Elapsed: 60.005 s | Produced: 59270 | Final consumed: 59268 | Transferred: 0 | Remaining: 2 | In flight at stop: 0
 Simulation stopped cleanly.

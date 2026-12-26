@@ -1,55 +1,55 @@
 First 30 events (sample; full file is in build/experiments):
-[     0.000] T2 WAIT buffer=0 reason=empty
-[     0.000] T3 WAIT buffer=0 reason=empty
-[     0.010] T0 MUTEX R0 acquired
-[     0.010] T0 MUTEX R0 released
-[     0.010] P1 PRODUCED 1 -> buffer 0
-[     0.010] T2 MUTEX R0 acquired
-[     0.010] T2 MUTEX R0 released
-[     0.010] C1 CONSUMED 1 <- buffer 0
-[     0.010] T1 MUTEX R0 acquired
-[     0.010] T1 MUTEX R0 released
-[     0.010] P2 PRODUCED 1 -> buffer 0
-[     0.010] T3 MUTEX R0 acquired
-[     0.010] T3 MUTEX R0 released
-[     0.010] C2 CONSUMED 1 <- buffer 0
-[     0.020] T0 MUTEX R0 acquired
-[     0.020] T0 MUTEX R0 released
-[     0.020] P1 PRODUCED 2 -> buffer 0
-[     0.020] T2 MUTEX R0 acquired
-[     0.020] T2 MUTEX R0 released
-[     0.020] C1 CONSUMED 2 <- buffer 0
-[     0.020] T1 MUTEX R0 acquired
-[     0.020] T1 MUTEX R0 released
-[     0.020] P2 PRODUCED 2 -> buffer 0
-[     0.020] T3 MUTEX R0 acquired
-[     0.020] T3 MUTEX R0 released
-[     0.020] C2 CONSUMED 2 <- buffer 0
-[     0.030] T0 MUTEX R0 acquired
-[     0.030] T0 MUTEX R0 released
-[     0.030] P1 PRODUCED 3 -> buffer 0
-[     0.030] T2 MUTEX R0 acquired
+[     0.000] C1 WAIT buffer R0(A) reason=empty
+[     0.000] C2 WAIT buffer R0(A) reason=empty
+[     0.010] P2 MUTEX R0(A) acquired
+[     0.010] P2 PRODUCED 1 -> buffer A
+[     0.010] P2 MUTEX R0(A) released
+[     0.010] P1 MUTEX R0(A) acquired
+[     0.010] P1 PRODUCED 1 -> buffer A
+[     0.010] P1 MUTEX R0(A) released
+[     0.010] C2 MUTEX R0(A) acquired
+[     0.010] C2 CONSUMED 1 <- buffer A
+[     0.010] C2 MUTEX R0(A) released
+[     0.010] C1 MUTEX R0(A) acquired
+[     0.010] C1 CONSUMED 1 <- buffer A
+[     0.010] C1 MUTEX R0(A) released
+[     0.020] P1 MUTEX R0(A) acquired
+[     0.020] P1 PRODUCED 2 -> buffer A
+[     0.020] P1 MUTEX R0(A) released
+[     0.020] P2 MUTEX R0(A) acquired
+[     0.020] C1 WAIT mutex R0(A)
+[     0.020] P2 PRODUCED 2 -> buffer A
+[     0.020] P2 MUTEX R0(A) released
+[     0.020] C2 MUTEX R0(A) acquired
+[     0.020] C2 CONSUMED 2 <- buffer A
+[     0.020] C2 MUTEX R0(A) released
+[     0.021] C1 MUTEX R0(A) acquired
+[     0.021] C1 CONSUMED 2 <- buffer A
+[     0.021] C1 MUTEX R0(A) released
+[     0.030] P1 MUTEX R0(A) acquired
+[     0.030] P1 PRODUCED 3 -> buffer A
+[     0.030] P1 MUTEX R0(A) released
 
 Deadlock detection events:
 
 Last 20 events:
-[    59.988] T2 MUTEX R0 released
-[    59.988] C1 CONSUMED 5800 <- buffer 0
-[    59.992] T1 MUTEX R0 acquired
-[    59.992] T1 MUTEX R0 released
-[    59.992] P2 PRODUCED 5816 -> buffer 0
-[    59.993] T3 MUTEX R0 acquired
-[    59.993] T3 MUTEX R0 released
-[    59.993] C2 CONSUMED 5814 <- buffer 0
-[    59.996] T0 MUTEX R0 acquired
-[    59.996] T0 MUTEX R0 released
-[    59.996] P1 PRODUCED 5803 -> buffer 0
-[    59.998] T2 MUTEX R0 acquired
-[    59.998] T2 MUTEX R0 released
-[    59.998] C1 CONSUMED 5801 <- buffer 0
-[    60.002] T1 MUTEX R0 acquired
-[    60.002] T1 MUTEX R0 released
-[    60.002] P2 PRODUCED 5817 -> buffer 0
-[    60.003] T3 MUTEX R0 acquired
-[    60.003] T3 MUTEX R0 released
-[    60.003] C2 CONSUMED 5815 <- buffer 0
+[    59.980] C1 CONSUMED 5920 <- buffer A
+[    59.980] C1 MUTEX R0(A) released
+[    59.981] P2 MUTEX R0(A) acquired
+[    59.981] P2 PRODUCED 5919 -> buffer A
+[    59.981] P2 MUTEX R0(A) released
+[    59.981] C2 MUTEX R0(A) acquired
+[    59.981] C2 CONSUMED 5919 <- buffer A
+[    59.981] C2 MUTEX R0(A) released
+[    59.990] P1 MUTEX R0(A) acquired
+[    59.990] P1 PRODUCED 5921 -> buffer A
+[    59.990] P1 MUTEX R0(A) released
+[    59.990] C1 MUTEX R0(A) acquired
+[    59.990] C1 CONSUMED 5921 <- buffer A
+[    59.990] C1 MUTEX R0(A) released
+[    59.991] P2 MUTEX R0(A) acquired
+[    59.991] P2 PRODUCED 5920 -> buffer A
+[    59.991] P2 MUTEX R0(A) released
+[    59.991] C2 MUTEX R0(A) acquired
+[    59.991] C2 CONSUMED 5920 <- buffer A
+[    59.991] C2 MUTEX R0(A) released

@@ -2,7 +2,6 @@
 #include "core_events.h"
 
 #include <errno.h>
-#include <stdio.h>
 #include <time.h>
 
 /* Zaman sınırlı semafor beklemesi; durdurma gelince çıkılır. */
@@ -49,10 +48,11 @@ int sync_wait_buffer(sem_t *sem, size_t thread_id, size_t resource_id,
         return ECANCELED;
 
     uint64_t start = monotonic_time_ns();
-    char name[32];
-    snprintf(name, sizeof(name), "T%zu", thread_id);
+    char name[MAX_NAME_LENGTH], resource[LOG_RESOURCE_LENGTH];
+    core_thread_name(thread_id, name, sizeof(name));
+    core_resource_name(resource_id, resource, sizeof(resource));
     core_state(thread_id, THREAD_BLOCKED, reason, resource_id);
-    core_log(name, "WAIT buffer=%zu reason=%s", resource_id,
+    core_log(name, "WAIT buffer %s reason=%s", resource,
              reason == WAIT_BUFFER_EMPTY ? "empty" : "full");
     rc = sync_wait(sem, stop);
     core_wait(thread_id, monotonic_time_ns() - start);
@@ -70,8 +70,9 @@ int sync_lock(pthread_mutex_t *mutex, size_t thread_id,
     int rc = ECANCELED;
     bool waiting = false;
     uint64_t start = 0;
-    char name[32];
-    snprintf(name, sizeof(name), "T%zu", thread_id);
+    char name[MAX_NAME_LENGTH], resource[LOG_RESOURCE_LENGTH];
+    core_thread_name(thread_id, name, sizeof(name));
+    core_resource_name(resource_id, resource, sizeof(resource));
 
     while (!atomic_load(stop)) {
         rc = core_trylock(mutex, thread_id, resource_id);
@@ -79,7 +80,7 @@ int sync_lock(pthread_mutex_t *mutex, size_t thread_id,
             if (waiting)
                 core_wait(thread_id, monotonic_time_ns() - start);
             core_state(thread_id, THREAD_RUNNING, WAIT_NONE, NO_BUFFER);
-            core_log(name, "MUTEX R%zu acquired", resource_id);
+            core_log(name, "MUTEX %s acquired", resource);
             if (atomic_load(stop)) {
                 int unlock_rc = sync_unlock(mutex, thread_id, resource_id);
                 return unlock_rc == 0 ? ECANCELED : unlock_rc;
@@ -92,7 +93,7 @@ int sync_lock(pthread_mutex_t *mutex, size_t thread_id,
             waiting = true;
             start = monotonic_time_ns();
             core_state(thread_id, THREAD_BLOCKED, WAIT_MUTEX, resource_id);
-            core_log(name, "WAIT mutex R%zu", resource_id);
+            core_log(name, "WAIT mutex %s", resource);
         }
         sleep_ms(1);
         rc = ECANCELED;
@@ -105,15 +106,19 @@ int sync_lock(pthread_mutex_t *mutex, size_t thread_id,
     return rc;
 }
 
+/* "released" satırı kilit bırakılmadan hemen önce yazılır. Sonra yazılsaydı
+ * başka bir işçinin "acquired" satırı araya girebilir ve günlükte aynı
+ * mutex iki işçideymiş gibi görünürdü. */
 int sync_unlock(pthread_mutex_t *mutex, size_t thread_id, size_t resource_id)
 {
     if (mutex == NULL)
         return EINVAL;
+    char name[MAX_NAME_LENGTH], resource[LOG_RESOURCE_LENGTH];
+    core_thread_name(thread_id, name, sizeof(name));
+    core_resource_name(resource_id, resource, sizeof(resource));
+    core_log(name, "MUTEX %s released", resource);
     int rc = core_unlock(mutex, thread_id, resource_id);
-    if (rc == 0) {
-        char name[32];
-        snprintf(name, sizeof(name), "T%zu", thread_id);
-        core_log(name, "MUTEX R%zu released", resource_id);
-    }
+    if (rc != 0)
+        core_log(name, "ERROR: MUTEX %s could not be released (%d)", resource, rc);
     return rc;
 }

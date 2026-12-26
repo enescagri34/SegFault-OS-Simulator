@@ -77,6 +77,7 @@ int main(void)
 
     assert(buffer != NULL);
     assert(buffer_count(buffer) == 0);
+    assert(buffer_is_empty(buffer) && !buffer_is_full(buffer));
 
     printf("[PASS] Buffer creation\n");
 
@@ -85,6 +86,7 @@ int main(void)
     assert(buffer_push(buffer, 20, 0, &stop) == 0);
     assert(buffer_push(buffer, 30, 0, &stop) == 0);
     assert(buffer_count(buffer) == 3);
+    assert(!buffer_is_empty(buffer));
 
     printf("[PASS] Buffer push\n");
 
@@ -152,6 +154,7 @@ int main(void)
     assert(pthread_join(worker, NULL) == 0);
     assert(ctx.result == ECANCELED);
     assert(buffer_count(buffer) == 3);
+    assert(buffer_is_full(buffer) && !buffer_is_empty(buffer));
 
     printf("[PASS] Full buffer cancellation\n");
 
