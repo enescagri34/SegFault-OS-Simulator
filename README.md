@@ -141,3 +141,5 @@ Oluşturulan `build/SegmentationFault.zip` dosyasını SABİS'e yüklemeden önc
 grup üyelerinin adlarını, raporu, kodu, güncel son teslim tarihini
 ve GitHub'daki okuma izinlerini doğrulayın. Grup üyelerinin kendi anlamlı
 commit'lerini gerçekleştirmesi yönergede ayrıca zorunludur.
+
+<!-- son kontrol yapildi -->
